@@ -5,6 +5,7 @@ import io.github.jrayala_livecode.p2plibrary.api.ApiFactory
 import io.github.jrayala_livecode.p2plibrary.api.CancelApi
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
+import io.github.jrayala_livecode.p2plibrary.api.ListenApi
 import io.github.jrayala_livecode.p2plibrary.api.PlayApi
 import io.github.jrayala_livecode.p2plibrary.playback.JobCanceller
 import io.github.jrayala_livecode.p2plibrary.playback.MediaPlayerController
@@ -57,6 +58,7 @@ class AppGraph(context: Context) {
             catalog = retrofit.create(CatalogApi::class.java),
             stream = StreamServer(server, TrackResolver(retrofit.create(PlayApi::class.java))),
             canceller = JobCanceller(retrofit.create(CancelApi::class.java)),
+            listen = retrofit.create(ListenApi::class.java),
         )
     }
 }

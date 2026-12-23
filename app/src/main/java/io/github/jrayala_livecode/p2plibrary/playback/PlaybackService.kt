@@ -27,6 +27,7 @@ class PlaybackService : MediaLibraryService() {
         val graph = (application as P2pApp).graph
         val player = buildPlayer(this, graph.streamLocator)
         player.addListener(QueuePolicy(player))
+        scope.trackListening(player, ListenReporter({ graph.sessions.value?.session?.listen }, scope))
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )

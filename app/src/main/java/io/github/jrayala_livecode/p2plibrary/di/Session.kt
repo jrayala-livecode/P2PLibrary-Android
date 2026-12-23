@@ -2,6 +2,7 @@ package io.github.jrayala_livecode.p2plibrary.di
 
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
+import io.github.jrayala_livecode.p2plibrary.api.ListenApi
 import io.github.jrayala_livecode.p2plibrary.playback.JobCanceller
 import io.github.jrayala_livecode.p2plibrary.playback.StreamServer
 import io.github.jrayala_livecode.p2plibrary.server.ServerUrl
@@ -13,4 +14,5 @@ data class Session(
     val catalog: CatalogApi,
     val stream: StreamServer,
     val canceller: JobCanceller,
+    val listen: ListenApi,
 )

@@ -14,3 +14,6 @@
 
 3. Prompt: M3 — background playback, notification, lock screen, headset, audio focus, queue, shuffle, repeat; missing song shows progress and auto-plays.
 3. Operation: MediaLibraryService + ExoPlayer; ResolvingDataSource blocks the loader on /api/play + job polling so the player buffers then starts itself; no load retry for failed fetches; PlayOrder shuffle order (play next stays next); skip after song failures (max 3 in a row); Stop only if server has cancel route; mini player, now playing, queue UI. Tests: TrackResolver, PlayOrder, JobCanceller, real-player MockWebServer integration, Compose NowPlaying.
+
+4. Prompt: M4 — history and scrobble progress.
+4. Operation: ListenApi (POST /api/history, /api/scrobble/progress); ListenReporter posts history once per play and progress every 5 s, position capped at time actually heard. Tests: ListenReporterTest incl. MockWebServer body shapes.
