@@ -23,3 +23,6 @@
 
 6. Prompt: M6 — playlists, downloads monitor, multi-select.
 6. Operation: PlaylistApi/DownloadApi, MusicActions (add to playlist, download, download release), Playlists tab + playlist page (rename, delete, reorder, remove), Downloads monitor polling while visible, long-press multi-select with bulk bar; nav split into AppNavHost/BottomBar. Tests: MusicActionsTest (MockWebServer), SelectionTest (Compose).
+
+7. Prompt: M7 — Android Auto browsing.
+7. Operation: browse/ (LibraryBrowser: For you, Albums, Artists, Playlists, search, voice play; read-only), playback/LibraryCallback split from PlaybackService; a single pick queues its list. automotive_app_desc + manifest meta-data. Robolectric + MockWebServer tests.

@@ -21,6 +21,11 @@
         android:usesCleartextTraffic="true"
         tools:ignore="InsecureBaseConfiguration">
 
+        <!-- Lists the app in Android Auto. Needs no Play Services. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

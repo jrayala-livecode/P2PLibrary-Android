@@ -2,19 +2,20 @@ package io.github.jrayala_livecode.p2plibrary.playback
 
 import android.app.PendingIntent
 import android.content.Intent
-import androidx.media3.common.MediaItem
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import com.google.common.util.concurrent.Futures
-import com.google.common.util.concurrent.ListenableFuture
 import io.github.jrayala_livecode.p2plibrary.MainActivity
 import io.github.jrayala_livecode.p2plibrary.P2pApp
+import io.github.jrayala_livecode.p2plibrary.browse.BrowseSource
+import io.github.jrayala_livecode.p2plibrary.browse.BrowseNode
+import io.github.jrayala_livecode.p2plibrary.browse.LibraryBrowser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Owns the player, so music keeps going with the screen off or the app closed. */
@@ -31,7 +32,13 @@ class PlaybackService : MediaLibraryService() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        session = MediaLibrarySession.Builder(this, player, LibraryCallback())
+        val browser = LibraryBrowser {
+            graph.activeSession.first()?.run {
+                val image = { url: String? -> url?.let(server::resolve) }
+                BrowseSource(library, catalog, discovery, playlists, image) { it.toMediaItem(image) }
+            }
+        }
+        session = MediaLibrarySession.Builder(this, player, LibraryCallback(browser, scope))
             .setSessionActivity(open)
             .build()
         // Songs from one server mean nothing to another.
@@ -40,6 +47,8 @@ class PlaybackService : MediaLibraryService() {
                 player.stop()
                 player.clearMediaItems()
                 graph.streamLocator.forget()
+                browser.forget()
+                session?.notifyChildrenChanged(BrowseNode.Root.id, Int.MAX_VALUE, null)
             }
         }
     }
@@ -59,14 +68,5 @@ class PlaybackService : MediaLibraryService() {
         }
         session = null
         super.onDestroy()
-    }
-
-    private class LibraryCallback : MediaLibrarySession.Callback {
-        override fun onAddMediaItems(
-            mediaSession: MediaSession,
-            controller: MediaSession.ControllerInfo,
-            mediaItems: List<MediaItem>,
-        ): ListenableFuture<List<MediaItem>> =
-            Futures.immediateFuture(mediaItems.map { it.withTrackUri() })
     }
 }
