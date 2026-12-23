@@ -12,6 +12,8 @@ object Routes {
     const val SEARCH = "search"
     const val SETTINGS = "settings"
     const val PLAYER = "player"
+    const val DOWNLOADS = "downloads"
+    const val PLAYLIST = "playlist/{id}"
     const val ALBUM = "album/{kind}/{key}"
     const val ARTIST = "artist/{mbid}"
     const val ARTIST_SONGS = "artist-songs/{name}"
@@ -41,6 +43,10 @@ class Navigator(private val nav: NavHostController) {
     fun player() {
         nav.navigate(Routes.PLAYER) { launchSingleTop = true }
     }
+
+    fun downloads() = nav.navigate(Routes.DOWNLOADS)
+
+    fun playlist(id: String) = nav.navigate("playlist/${Uri.encode(id)}")
 
     fun settings() = nav.navigate(Routes.SETTINGS)
 

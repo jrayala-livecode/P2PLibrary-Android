@@ -57,13 +57,13 @@ fun AlbumScreen(
                 val release = album.releaseMbid
                 if (release != null) discovery.releaseRelated(release) else discovery.libraryAlbumRelated(album.key)
             }
-            AlbumBody(album, related, nav, model::load)
+            AlbumBody(album, related, nav)
         }
     }
 }
 
 @Composable
-private fun AlbumBody(album: AlbumDetail, related: Related, nav: Navigator, reload: () -> Unit) {
+private fun AlbumBody(album: AlbumDetail, related: Related, nav: Navigator) {
     val all = album.tracks + album.extraTracks
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -89,7 +89,7 @@ private fun AlbumBody(album: AlbumDetail, related: Related, nav: Navigator, relo
                 incompleteText(album.incompleteReason)?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                AlbumButtons(album, reload)
+                AlbumButtons(album)
             }
         }
         itemsIndexed(album.tracks) { index, track -> TrackRow(track) { all to index } }

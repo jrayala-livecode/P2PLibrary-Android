@@ -1,6 +1,9 @@
 package io.github.jrayala_livecode.p2plibrary.di
 
+import io.github.jrayala_livecode.p2plibrary.actions.MusicActions
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
+import io.github.jrayala_livecode.p2plibrary.api.DownloadApi
+import io.github.jrayala_livecode.p2plibrary.api.PlaylistApi
 import io.github.jrayala_livecode.p2plibrary.api.DiscoveryApi
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
 import io.github.jrayala_livecode.p2plibrary.api.ListenApi
@@ -15,6 +18,9 @@ data class Session(
     val catalog: CatalogApi,
     val stream: StreamServer,
     val discovery: DiscoveryApi,
+    val playlists: PlaylistApi,
+    val downloads: DownloadApi,
+    val actions: MusicActions,
     val canceller: JobCanceller,
     val listen: ListenApi,
 )

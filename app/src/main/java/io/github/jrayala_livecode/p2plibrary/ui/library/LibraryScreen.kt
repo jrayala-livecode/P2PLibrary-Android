@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jrayala_livecode.p2plibrary.R
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
+import io.github.jrayala_livecode.p2plibrary.api.PlaylistApi
+import io.github.jrayala_livecode.p2plibrary.ui.playlists.PlaylistsTab
 import io.github.jrayala_livecode.p2plibrary.ui.common.ActionIcon
 import io.github.jrayala_livecode.p2plibrary.ui.common.AlbumRow
 import io.github.jrayala_livecode.p2plibrary.ui.common.ArtistRow
@@ -30,36 +32,42 @@ import io.github.jrayala_livecode.p2plibrary.ui.common.ScreenHeader
 import io.github.jrayala_livecode.p2plibrary.ui.common.TrackRow
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Navigator
 
-private enum class Tab(val label: String) { SONGS("Songs"), ALBUMS("Albums"), ARTISTS("Artists") }
+private enum class Tab(val label: String) { SONGS("Songs"), ALBUMS("Albums"), ARTISTS("Artists"), PLAYLISTS("Playlists") }
 
 private val TRACK_SORTS = listOf("added" to "Recently added", "title" to "Title", "artist" to "Artist")
 private const val PAGE = 100
 
 @Composable
-fun LibraryScreen(api: LibraryApi, nav: Navigator) {
+fun LibraryScreen(api: LibraryApi, playlists: PlaylistApi, nav: Navigator) {
     var tab by rememberSaveable { mutableStateOf(Tab.SONGS) }
     var filter by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf("added") }
     val tabs = rememberSaveableStateHolder()
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Library") { ActionIcon(R.drawable.ic_server, "Server settings", nav::settings) }
+        ScreenHeader("Library") {
+            ActionIcon(R.drawable.ic_download, "Downloads", nav::downloads)
+            ActionIcon(R.drawable.ic_server, "Server settings", nav::settings)
+        }
         PrimaryTabRow(tab.ordinal) {
             Tab.entries.forEach { Tab(it == tab, { tab = it }, text = { Text(it.label) }) }
         }
-        OutlinedTextField(
-            filter,
-            { filter = it },
-            label = { Text("Filter library") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        )
-        if (tab != Tab.ARTISTS) Chips(TRACK_SORTS, sort) { sort = it }
+        if (tab != Tab.PLAYLISTS) {
+            OutlinedTextField(
+                filter,
+                { filter = it },
+                label = { Text("Filter library") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        if (tab == Tab.SONGS || tab == Tab.ALBUMS) Chips(TRACK_SORTS, sort) { sort = it }
         tabs.SaveableStateProvider(tab) {
             val q = filter.trim().ifEmpty { null }
             when (tab) {
                 Tab.SONGS -> Songs(api, q, sort)
                 Tab.ALBUMS -> Albums(api, q, sort, nav)
                 Tab.ARTISTS -> Artists(api, q, nav)
+                Tab.PLAYLISTS -> PlaylistsTab(playlists, nav)
             }
         }
     }

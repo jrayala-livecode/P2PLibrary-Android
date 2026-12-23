@@ -20,3 +20,6 @@
 
 5. Prompt: M5 — home, explore, related.
 5. Operation: DiscoveryApi (home, explore, related), Home (listen again, recent), Explore (suggestions), related shelves on album/artist/song pages that load separately and never block the page. Tests: DiscoveryApiTest.
+
+6. Prompt: M6 — playlists, downloads monitor, multi-select.
+6. Operation: PlaylistApi/DownloadApi, MusicActions (add to playlist, download, download release), Playlists tab + playlist page (rename, delete, reorder, remove), Downloads monitor polling while visible, long-press multi-select with bulk bar; nav split into AppNavHost/BottomBar. Tests: MusicActionsTest (MockWebServer), SelectionTest (Compose).

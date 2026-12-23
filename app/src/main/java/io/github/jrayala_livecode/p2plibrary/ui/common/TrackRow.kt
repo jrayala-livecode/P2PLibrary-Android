@@ -1,6 +1,7 @@
 package io.github.jrayala_livecode.p2plibrary.ui.common
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -12,9 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.jrayala_livecode.p2plibrary.R
 import io.github.jrayala_livecode.p2plibrary.api.TrackItem
+import io.github.jrayala_livecode.p2plibrary.ui.selection.LocalSelection
 
 data class MenuAction(val label: String, val run: () -> Unit)
 
@@ -23,6 +27,7 @@ interface TrackActions {
     fun open(tracks: List<TrackItem>, index: Int)
     fun menu(track: TrackItem): List<MenuAction>
     fun play(tracks: List<TrackItem>, shuffle: Boolean) {}
+    fun downloadRelease(releaseMbid: String) {}
 }
 
 private object NoActions : TrackActions {
@@ -48,22 +53,44 @@ fun OverflowMenu(label: String, actions: () -> List<MenuAction>) {
     }
 }
 
-/** [context] supplies the songs around this one, so playing continues down the list. */
+/**
+ * Tap plays, long press starts picking several. [context] supplies the songs around this one,
+ * so playing continues down the list.
+ */
 @Composable
-fun TrackRow(track: TrackItem, context: () -> Pair<List<TrackItem>, Int>) {
+fun TrackRow(
+    track: TrackItem,
+    extraMenu: List<MenuAction> = emptyList(),
+    context: () -> Pair<List<TrackItem>, Int>,
+) {
     val actions = LocalTrackActions.current
+    val selection = LocalSelection.current
+    val picking = selection.active
     MediaRow(
         title = track.title,
         subtitle = trackSubtitle(track),
         dimmed = !track.owned,
-        modifier = Modifier.clickable(onClickLabel = "Play ${track.title}") {
-            val (tracks, index) = context()
-            actions.open(tracks, index)
+        modifier = Modifier
+            .semantics { if (picking) selected = track in selection }
+            .combinedClickable(
+                onClickLabel = if (picking) "Select ${track.title}" else "Play ${track.title}",
+                onLongClickLabel = "Select ${track.title}",
+                onLongClick = { selection.toggle(track) },
+                onClick = {
+                    if (picking) {
+                        selection.toggle(track)
+                    } else {
+                        val (tracks, index) = context()
+                        actions.open(tracks, index)
+                    }
+                },
+            ),
+        leading = {
+            if (picking) Checkbox(track in selection, null) else Cover(track.coverUrl, 48.dp)
         },
-        leading = { Cover(track.coverUrl, 48.dp) },
         trailing = {
             Text(durationText(track.durationSec), style = MaterialTheme.typography.bodySmall)
-            OverflowMenu("More options for ${track.title}") { actions.menu(track) }
+            if (!picking) OverflowMenu("More options for ${track.title}") { actions.menu(track) + extraMenu }
         },
     )
 }

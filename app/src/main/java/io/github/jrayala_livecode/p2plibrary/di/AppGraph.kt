@@ -3,7 +3,10 @@ package io.github.jrayala_livecode.p2plibrary.di
 import android.content.Context
 import io.github.jrayala_livecode.p2plibrary.api.ApiFactory
 import io.github.jrayala_livecode.p2plibrary.api.CancelApi
+import io.github.jrayala_livecode.p2plibrary.actions.MusicActions
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
+import io.github.jrayala_livecode.p2plibrary.api.DownloadApi
+import io.github.jrayala_livecode.p2plibrary.api.PlaylistApi
 import io.github.jrayala_livecode.p2plibrary.api.DiscoveryApi
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
 import io.github.jrayala_livecode.p2plibrary.api.ListenApi
@@ -53,12 +56,17 @@ class AppGraph(context: Context) {
 
     private fun session(server: ServerUrl): Session {
         val retrofit = apis.retrofit(server)
+        val playlists = retrofit.create(PlaylistApi::class.java)
+        val downloads = retrofit.create(DownloadApi::class.java)
         return Session(
             server = server,
             library = retrofit.create(LibraryApi::class.java),
             catalog = retrofit.create(CatalogApi::class.java),
             stream = StreamServer(server, TrackResolver(retrofit.create(PlayApi::class.java))),
             discovery = retrofit.create(DiscoveryApi::class.java),
+            playlists = playlists,
+            downloads = downloads,
+            actions = MusicActions(playlists, downloads),
             canceller = JobCanceller(retrofit.create(CancelApi::class.java)),
             listen = retrofit.create(ListenApi::class.java),
         )
