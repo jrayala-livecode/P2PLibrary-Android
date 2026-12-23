@@ -11,3 +11,6 @@
 
 2. Prompt: M2 — library, search, album/artist/song pages.
 2. Operation: Catalog DTOs mirroring server items.ts, LibraryApi/CatalogApi, sparse paging (PagedList) keeping scroll position, loading/empty/error states with Retry-After handling, Library (tabs, sort, filter, A–Z), Search, Album, Artist, Song screens, navigation shell. Tests: CatalogApiTest (MockWebServer).
+
+3. Prompt: M3 — background playback, notification, lock screen, headset, audio focus, queue, shuffle, repeat; missing song shows progress and auto-plays.
+3. Operation: MediaLibraryService + ExoPlayer; ResolvingDataSource blocks the loader on /api/play + job polling so the player buffers then starts itself; no load retry for failed fetches; PlayOrder shuffle order (play next stays next); skip after song failures (max 3 in a row); Stop only if server has cancel route; mini player, now playing, queue UI. Tests: TrackResolver, PlayOrder, JobCanceller, real-player MockWebServer integration, Compose NowPlaying.

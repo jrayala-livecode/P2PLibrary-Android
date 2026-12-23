@@ -1,5 +1,6 @@
 package io.github.jrayala_livecode.p2plibrary.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -26,7 +27,6 @@ import io.github.jrayala_livecode.p2plibrary.R
 import io.github.jrayala_livecode.p2plibrary.di.Session
 import io.github.jrayala_livecode.p2plibrary.ui.common.LocalImageUrl
 import io.github.jrayala_livecode.p2plibrary.ui.common.LocalTrackActions
-import io.github.jrayala_livecode.p2plibrary.ui.common.TrackActions
 import io.github.jrayala_livecode.p2plibrary.ui.detail.AlbumScreen
 import io.github.jrayala_livecode.p2plibrary.ui.detail.ArtistScreen
 import io.github.jrayala_livecode.p2plibrary.ui.detail.ArtistSongsScreen
@@ -34,6 +34,9 @@ import io.github.jrayala_livecode.p2plibrary.ui.detail.SongScreen
 import io.github.jrayala_livecode.p2plibrary.ui.library.LibraryScreen
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Navigator
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Routes
+import io.github.jrayala_livecode.p2plibrary.ui.player.MiniPlayerHost
+import io.github.jrayala_livecode.p2plibrary.ui.player.NowPlayingHost
+import io.github.jrayala_livecode.p2plibrary.ui.player.PlayerDeps
 import io.github.jrayala_livecode.p2plibrary.ui.search.SearchScreen
 
 private data class Destination(val route: String, val label: String, val icon: Int)
@@ -45,15 +48,23 @@ private val DESTINATIONS = listOf(
 
 /** The signed-in app: bottom bar and screens for one server. */
 @Composable
-fun AppShell(session: Session, settings: @Composable (onDone: () -> Unit) -> Unit) {
+fun AppShell(session: Session, player: PlayerDeps, settings: @Composable (onDone: () -> Unit) -> Unit) {
     val controller = rememberNavController()
     val nav = remember(controller) { Navigator(controller) }
-    val actions = remember(nav) { TrackActions { tracks, index -> nav.song(tracks[index].recordingMbid) } }
+    val actions = remember(nav) { PlayingTrackActions(player.player, nav) }
+    val entry by controller.currentBackStackEntryAsState()
     CompositionLocalProvider(
         LocalImageUrl provides session.server::resolve,
         LocalTrackActions provides actions,
     ) {
-        Scaffold(bottomBar = { BottomBar(controller) }) { padding ->
+        Scaffold(
+            bottomBar = {
+                Column {
+                    if (entry?.destination?.route != Routes.PLAYER) MiniPlayerHost(player, nav::player)
+                    BottomBar(controller)
+                }
+            },
+        ) { padding ->
             NavHost(
                 controller,
                 startDestination = Routes.LIBRARY,
@@ -64,6 +75,7 @@ fun AppShell(session: Session, settings: @Composable (onDone: () -> Unit) -> Uni
                 composable("${Routes.SEARCH}?q={q}", listOf(navArgument("q") { defaultValue = "" })) {
                     SearchScreen(session.catalog, nav, it.arguments?.getString("q").orEmpty())
                 }
+                composable(Routes.PLAYER) { NowPlayingHost(player, session.canceller, nav::back) }
                 composable(Routes.SETTINGS) { settings(nav::back) }
                 composable(Routes.ALBUM, listOf(navArgument("key") { type = NavType.StringType })) {
                     AlbumScreen(

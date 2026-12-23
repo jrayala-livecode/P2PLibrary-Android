@@ -9,6 +9,7 @@ object Routes {
     const val LIBRARY = "library"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
+    const val PLAYER = "player"
     const val ALBUM = "album/{kind}/{key}"
     const val ARTIST = "artist/{mbid}"
     const val ARTIST_SONGS = "artist-songs/{name}"
@@ -33,6 +34,10 @@ class Navigator(private val nav: NavHostController) {
 
     fun search(query: String = "") {
         nav.navigate("${Routes.SEARCH}?q=${Uri.encode(query)}")
+    }
+
+    fun player() {
+        nav.navigate(Routes.PLAYER) { launchSingleTop = true }
     }
 
     fun settings() = nav.navigate(Routes.SETTINGS)
