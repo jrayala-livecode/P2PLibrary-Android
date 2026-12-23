@@ -25,6 +25,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.TextButton
 import io.github.jrayala_livecode.p2plibrary.api.ArtistDetail
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
+import io.github.jrayala_livecode.p2plibrary.api.DiscoveryApi
+import io.github.jrayala_livecode.p2plibrary.api.Related
+import io.github.jrayala_livecode.p2plibrary.ui.common.relatedShelves
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
 import io.github.jrayala_livecode.p2plibrary.ui.common.AlbumRow
 import io.github.jrayala_livecode.p2plibrary.ui.common.ArtistRow
@@ -39,16 +42,16 @@ import io.github.jrayala_livecode.p2plibrary.ui.common.TrackRow
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Navigator
 
 @Composable
-fun ArtistScreen(catalog: CatalogApi, nav: Navigator, mbid: String) {
+fun ArtistScreen(catalog: CatalogApi, discovery: DiscoveryApi, nav: Navigator, mbid: String) {
     val model = viewModel { LoadViewModel { catalog.artist(mbid) } }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Artist", nav::back)
-        Loaded(model) { ArtistBody(it, nav) }
+        Loaded(model) { ArtistBody(it, rememberRelated { discovery.artistRelated(mbid) }, nav) }
     }
 }
 
 @Composable
-private fun ArtistBody(artist: ArtistDetail, nav: Navigator) {
+private fun ArtistBody(artist: ArtistDetail, related: Related, nav: Navigator) {
     var fullBio by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -84,6 +87,7 @@ private fun ArtistBody(artist: ArtistDetail, nav: Navigator) {
         items(artist.albums) { album -> AlbumRow(album) { nav.album(album) } }
         if (artist.suggestedArtists.isNotEmpty()) item { SectionTitle("Fans also like") }
         items(artist.suggestedArtists) { other -> ArtistRow(other) { nav.artist(other) } }
+        relatedShelves(related, nav)
     }
 }
 

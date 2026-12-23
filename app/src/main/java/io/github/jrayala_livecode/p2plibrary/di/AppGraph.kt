@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.jrayala_livecode.p2plibrary.api.ApiFactory
 import io.github.jrayala_livecode.p2plibrary.api.CancelApi
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
+import io.github.jrayala_livecode.p2plibrary.api.DiscoveryApi
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
 import io.github.jrayala_livecode.p2plibrary.api.ListenApi
 import io.github.jrayala_livecode.p2plibrary.api.PlayApi
@@ -57,6 +58,7 @@ class AppGraph(context: Context) {
             library = retrofit.create(LibraryApi::class.java),
             catalog = retrofit.create(CatalogApi::class.java),
             stream = StreamServer(server, TrackResolver(retrofit.create(PlayApi::class.java))),
+            discovery = retrofit.create(DiscoveryApi::class.java),
             canceller = JobCanceller(retrofit.create(CancelApi::class.java)),
             listen = retrofit.create(ListenApi::class.java),
         )

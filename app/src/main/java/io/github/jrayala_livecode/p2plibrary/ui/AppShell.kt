@@ -31,6 +31,8 @@ import io.github.jrayala_livecode.p2plibrary.ui.detail.AlbumScreen
 import io.github.jrayala_livecode.p2plibrary.ui.detail.ArtistScreen
 import io.github.jrayala_livecode.p2plibrary.ui.detail.ArtistSongsScreen
 import io.github.jrayala_livecode.p2plibrary.ui.detail.SongScreen
+import io.github.jrayala_livecode.p2plibrary.ui.explore.ExploreScreen
+import io.github.jrayala_livecode.p2plibrary.ui.home.HomeScreen
 import io.github.jrayala_livecode.p2plibrary.ui.library.LibraryScreen
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Navigator
 import io.github.jrayala_livecode.p2plibrary.ui.nav.Routes
@@ -42,6 +44,8 @@ import io.github.jrayala_livecode.p2plibrary.ui.search.SearchScreen
 private data class Destination(val route: String, val label: String, val icon: Int)
 
 private val DESTINATIONS = listOf(
+    Destination(Routes.HOME, "Home", R.drawable.ic_home),
+    Destination(Routes.EXPLORE, "Explore", R.drawable.ic_explore),
     Destination(Routes.LIBRARY, "Library", R.drawable.ic_library),
     Destination(Routes.SEARCH, "Search", R.drawable.ic_search),
 )
@@ -67,10 +71,12 @@ fun AppShell(session: Session, player: PlayerDeps, settings: @Composable (onDone
         ) { padding ->
             NavHost(
                 controller,
-                startDestination = Routes.LIBRARY,
+                startDestination = Routes.HOME,
                 modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())
                     .consumeWindowInsets(padding),
             ) {
+                composable(Routes.HOME) { HomeScreen(session.discovery, nav) }
+                composable(Routes.EXPLORE) { ExploreScreen(session.discovery, nav) }
                 composable(Routes.LIBRARY) { LibraryScreen(session.library, nav) }
                 composable("${Routes.SEARCH}?q={q}", listOf(navArgument("q") { defaultValue = "" })) {
                     SearchScreen(session.catalog, nav, it.arguments?.getString("q").orEmpty())
@@ -79,13 +85,13 @@ fun AppShell(session: Session, player: PlayerDeps, settings: @Composable (onDone
                 composable(Routes.SETTINGS) { settings(nav::back) }
                 composable(Routes.ALBUM, listOf(navArgument("key") { type = NavType.StringType })) {
                     AlbumScreen(
-                        session.library, session.catalog, nav,
+                        session.library, session.catalog, session.discovery, nav,
                         key = it.arguments?.getString("key").orEmpty(),
                         kind = it.arguments?.getString("kind").orEmpty(),
                     )
                 }
                 composable(Routes.ARTIST) {
-                    ArtistScreen(session.catalog, nav, it.arguments?.getString("mbid").orEmpty())
+                    ArtistScreen(session.catalog, session.discovery, nav, it.arguments?.getString("mbid").orEmpty())
                 }
                 composable(Routes.ARTIST_SONGS) {
                     ArtistSongsScreen(session.library, nav, it.arguments?.getString("name").orEmpty())

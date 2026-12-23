@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
 import io.github.jrayala_livecode.p2plibrary.api.RecordingDetail
+import io.github.jrayala_livecode.p2plibrary.api.Related
+import io.github.jrayala_livecode.p2plibrary.ui.common.relatedShelves
 import io.github.jrayala_livecode.p2plibrary.ui.common.Cover
 import io.github.jrayala_livecode.p2plibrary.ui.common.LoadViewModel
 import io.github.jrayala_livecode.p2plibrary.ui.common.Loaded
@@ -55,5 +57,6 @@ private fun SongBody(detail: RecordingDetail, nav: Navigator) {
             }
         }
         item { TrackRow(track) { listOf(track) to 0 } }
+        relatedShelves(Related(detail.artists, detail.albums, detail.tracks), nav)
     }
 }

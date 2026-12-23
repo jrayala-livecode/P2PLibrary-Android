@@ -17,3 +17,6 @@
 
 4. Prompt: M4 — history and scrobble progress.
 4. Operation: ListenApi (POST /api/history, /api/scrobble/progress); ListenReporter posts history once per play and progress every 5 s, position capped at time actually heard. Tests: ListenReporterTest incl. MockWebServer body shapes.
+
+5. Prompt: M5 — home, explore, related.
+5. Operation: DiscoveryApi (home, explore, related), Home (listen again, recent), Explore (suggestions), related shelves on album/artist/song pages that load separately and never block the page. Tests: DiscoveryApiTest.

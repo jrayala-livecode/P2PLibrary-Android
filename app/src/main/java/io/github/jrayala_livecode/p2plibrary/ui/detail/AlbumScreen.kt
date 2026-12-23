@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jrayala_livecode.p2plibrary.api.AlbumDetail
 import io.github.jrayala_livecode.p2plibrary.api.CatalogApi
+import io.github.jrayala_livecode.p2plibrary.api.DiscoveryApi
+import io.github.jrayala_livecode.p2plibrary.api.Related
+import io.github.jrayala_livecode.p2plibrary.ui.common.relatedShelves
 import io.github.jrayala_livecode.p2plibrary.api.LibraryApi
 import io.github.jrayala_livecode.p2plibrary.ui.common.Cover
 import io.github.jrayala_livecode.p2plibrary.ui.common.LoadViewModel
@@ -35,7 +38,13 @@ private fun incompleteText(reason: String?): String? = when (reason) {
 }
 
 @Composable
-fun AlbumScreen(library: LibraryApi, catalog: CatalogApi, nav: Navigator, key: String, kind: String) {
+fun AlbumScreen(
+    library: LibraryApi,
+    catalog: CatalogApi,
+    discovery: DiscoveryApi,
+    nav: Navigator, key: String,
+    kind: String,
+) {
     val model = viewModel {
         LoadViewModel {
             if (kind == "release-group") catalog.release(key, kind) else library.album(key)
@@ -43,12 +52,18 @@ fun AlbumScreen(library: LibraryApi, catalog: CatalogApi, nav: Navigator, key: S
     }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Album", nav::back)
-        Loaded(model) { album -> AlbumBody(album, nav, model::load) }
+        Loaded(model) { album ->
+            val related = rememberRelated {
+                val release = album.releaseMbid
+                if (release != null) discovery.releaseRelated(release) else discovery.libraryAlbumRelated(album.key)
+            }
+            AlbumBody(album, related, nav, model::load)
+        }
     }
 }
 
 @Composable
-private fun AlbumBody(album: AlbumDetail, nav: Navigator, reload: () -> Unit) {
+private fun AlbumBody(album: AlbumDetail, related: Related, nav: Navigator, reload: () -> Unit) {
     val all = album.tracks + album.extraTracks
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -84,5 +99,6 @@ private fun AlbumBody(album: AlbumDetail, nav: Navigator, reload: () -> Unit) {
                 TrackRow(track) { all to album.tracks.size + index }
             }
         }
+        relatedShelves(related, nav)
     }
 }

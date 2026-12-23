@@ -6,6 +6,8 @@ import io.github.jrayala_livecode.p2plibrary.api.AlbumItem
 import io.github.jrayala_livecode.p2plibrary.api.ArtistItem
 
 object Routes {
+    const val HOME = "home"
+    const val EXPLORE = "explore"
     const val LIBRARY = "library"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
