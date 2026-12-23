@@ -26,3 +26,6 @@
 
 7. Prompt: M7 — Android Auto browsing.
 7. Operation: browse/ (LibraryBrowser: For you, Albums, Artists, Playlists, search, voice play; read-only), playback/LibraryCallback split from PlaybackService; a single pick queues its list. automotive_app_desc + manifest meta-data. Robolectric + MockWebServer tests.
+
+8. Prompt: Create a repo. Upload it, make an APK release and publish it.
+8. Operation: Fixed release-blocking lint (voice "play from search" intent filter and handler), README install steps, F-Droid metadata draft; published GitHub repo and signed v0.1.0 APK release.

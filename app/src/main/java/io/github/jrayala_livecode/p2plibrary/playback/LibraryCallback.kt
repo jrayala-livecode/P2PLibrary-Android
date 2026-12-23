@@ -12,7 +12,6 @@ import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.google.common.util.concurrent.SettableFuture
 import io.github.jrayala_livecode.p2plibrary.api.ApiError
 import io.github.jrayala_livecode.p2plibrary.browse.LibraryBrowser
 import io.github.jrayala_livecode.p2plibrary.browse.NoServer
@@ -20,22 +19,7 @@ import io.github.jrayala_livecode.p2plibrary.browse.Picked
 import io.github.jrayala_livecode.p2plibrary.browse.SongId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-
-private fun <T> CoroutineScope.future(block: suspend () -> T): ListenableFuture<T> {
-    val result = SettableFuture.create<T>()
-    launch {
-        try {
-            result.set(block())
-        } catch (e: CancellationException) {
-            result.cancel(false)
-            throw e
-        } catch (e: Exception) {
-            result.setException(e)
-        }
-    }
-    return result
-}
+import kotlinx.coroutines.guava.future
 
 private fun <T : Any> failure(error: Exception): LibraryResult<T> {
     val message = if (error is NoServer) error.message.orEmpty() else ApiError.from(error).message

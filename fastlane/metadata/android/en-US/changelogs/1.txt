@@ -1,0 +1,1 @@
+First release: connect to your server, browse, search and play, with download-then-play for missing songs, playlists, downloads monitor and Android Auto.

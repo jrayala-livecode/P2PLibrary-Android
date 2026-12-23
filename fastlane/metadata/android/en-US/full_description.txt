@@ -1,0 +1,20 @@
+P2PLibrary for Android is a native client for a P2PLibrary server that you run yourself. It does nothing without one.
+
+<b>Features</b>
+<ul>
+<li>Browse your library and search songs, albums and artists</li>
+<li>Background playback with notification, lock screen and headset controls</li>
+<li>Queue, shuffle and repeat</li>
+<li>Pick a song you do not have yet: the server fetches it, the app shows progress and plays it when ready</li>
+<li>Home, explore and related suggestions</li>
+<li>Playlists, downloads monitor and multi-select</li>
+<li>Android Auto browsing and voice play</li>
+<li>Play history and scrobble progress, handled by your server</li>
+</ul>
+
+<b>Before you connect</b>
+The server has no accounts or passwords. Use it only on your home network or a VPN such as Tailscale, and never expose it to the internet.
+
+The server finds missing songs on the Soulseek network and gets information from MusicBrainz and, optionally, Last.fm. You are responsible for having the right to download what you ask for.
+
+The app has no ads, analytics or tracking. It talks to your server, and loads cover and artist pictures from the addresses your server gives it, some of which are public websites.

@@ -3,6 +3,7 @@ package io.github.jrayala_livecode.p2plibrary.playback
 import android.content.ComponentName
 import android.content.Context
 import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -51,6 +52,14 @@ class MediaPlayerController(
     }
 
     fun connect() = connected {}
+
+    /** The service turns the spoken query into songs. */
+    fun playSearch(query: String) = connected { player ->
+        val request = MediaItem.RequestMetadata.Builder().setSearchQuery(query).build()
+        player.setMediaItem(MediaItem.Builder().setRequestMetadata(request).build())
+        player.prepare()
+        player.play()
+    }
 
     private fun tick() = scope.launch {
         while (true) {
